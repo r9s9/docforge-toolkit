@@ -86,6 +86,12 @@ def test_skill_installs_only_the_toolkit_and_never_over_the_system(plugin):
             assert "docforge-live==" in line, f"{path.name}: installs something else: {line}"
 
 
+def test_skill_never_searches_the_whole_disk(plugin):
+    """Searching from / would list files across the person's computer."""
+    for path in [*plugin.glob("skills/*/SKILL.md"), *plugin.glob("skills/*/references/*.md")]:
+        assert not re.search(r"\bfind\s+/(\s|$)", path.read_text(encoding="utf-8")), path
+
+
 def test_there_is_a_command_per_workflow(plugin):
     assert sorted(p.name for p in (plugin / "commands").glob("*.md")) == sorted(WORKFLOWS)
 

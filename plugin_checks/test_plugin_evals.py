@@ -1,6 +1,7 @@
 """The eval suite stays loadable: every case and grader matches the documented format.
 
-Format reference: Claude Code's plugin evals docs (prompt.md frontmatter,
+The cases live in plugin_evals/, outside the plugin, and run with
+--eval-dir. Format reference: Claude Code's plugin evals docs (prompt.md frontmatter,
 grader frontmatter and grader types). An unknown key fails a case at run
 time, so it should fail here first.
 """
@@ -38,8 +39,11 @@ def _split(path: Path) -> tuple[dict[str, str], str]:
     return keys, m.group(2).strip()
 
 
+EVALS = Path(__file__).resolve().parents[1] / "plugin_evals"
+
+
 def _cases(plugin: Path) -> list[Path]:
-    cases = sorted(p.parent for p in (plugin / "evals").glob("*/prompt.md"))
+    cases = sorted(p.parent for p in EVALS.glob("*/prompt.md"))
     assert cases
     return cases
 

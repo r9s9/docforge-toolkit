@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 
 from conftest import plugin_files
 
@@ -108,10 +109,22 @@ def test_no_text_the_scan_reads_as_a_shell_command(plugin):
     assert not found, "\n".join(found)
 
 
-def test_eval_cases_write_amounts_without_a_dollar_sign(plugin):
-    """The scan reads "$" before a digit ("$1,800") as a shell variable."""
-    for path in sorted((plugin / "evals").rglob("*.md")):
+def test_eval_prompts_write_amounts_without_a_dollar_sign():
+    """The scan read "$1,800" in an eval prompt as a shell variable. The
+    skill's own price examples ("$900.00") were never flagged."""
+    evals = Path(__file__).resolve().parents[1] / "plugin_evals"
+    for path in sorted(evals.rglob("*.md")):
         assert not re.search(r"\$[0-9]", path.read_text(encoding="utf-8")), path
+
+
+# The plugin holds only what installing and listing it need. Evals, CI and
+# developer notes live in docforge-toolkit.
+TOP_LEVEL = {".claude-plugin", "skills", "commands", "assets", "README.md", "LICENSE", "SECURITY.md"}
+
+
+def test_only_what_the_plugin_needs_at_the_top_level(plugin):
+    top = {path.relative_to(plugin).parts[0] for path in plugin_files(plugin)}
+    assert top <= TOP_LEVEL, f"not needed in the plugin: {sorted(top - TOP_LEVEL)}"
 
 
 # Files an AI agent reads as its own instructions. The directory refuses a

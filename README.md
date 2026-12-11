@@ -56,10 +56,11 @@ writes along the way (`decisions.json`, values files, verdicts).
 - `tools/run_upstream_tests.py`: runs DocForge's own engine tests against
   this copy.
 - `tests/`: the package's tests.
-- `plugin_checks/`: checks for the DocForge.live plugin, which can't hold
-  code itself. The plugin's CI runs them against the plugin repository; they
-  also set the toolkit up by following the skill's own instructions and run
-  the workflows with the pinned version from PyPI.
+- `plugin_checks/`, `plugin_evals/`, `docs/plugin-development.md`: the
+  DocForge.live plugin's checks, eval cases and developer notes. The plugin
+  holds no code, CI or notes of its own; `.github/workflows/plugin.yml` runs
+  the checks against it, including setting the toolkit up by following the
+  skill's own instructions with the pinned version from PyPI.
 
 ## Development
 

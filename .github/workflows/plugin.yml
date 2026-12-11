@@ -1,0 +1,35 @@
+name: Plugin checks
+
+# The DocForge.live plugin holds no code or CI of its own, so its checks run
+# from here: on every push to this repository, every day, and by hand for a
+# release branch of the plugin.
+on:
+  push:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      plugin_ref:
+        description: "Plugin branch or tag to check"
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  plugin-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: r9s9/docforge-claude-plugin
+          ref: ${{ inputs.plugin_ref || 'main' }}
+          path: plugin
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the checks
+        run: python -m pip install . pytest==9.2.0
+      - name: Plugin checks
+        run: python -m pytest plugin_checks --plugin plugin -p no:cacheprovider
