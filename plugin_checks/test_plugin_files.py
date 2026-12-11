@@ -112,3 +112,19 @@ def test_eval_cases_write_amounts_without_a_dollar_sign(plugin):
     """The scan reads "$" before a digit ("$1,800") as a shell variable."""
     for path in sorted((plugin / "evals").rglob("*.md")):
         assert not re.search(r"\$[0-9]", path.read_text(encoding="utf-8")), path
+
+
+# Files an AI agent reads as its own instructions. The directory refuses a
+# plugin that ships one ("A file an AI agent may take as instructions").
+AGENT_FILES = {"claude.md", "agents.md", "gemini.md", ".cursorrules", ".windsurfrules",
+               "copilot-instructions.md"}
+AGENT_FOLDERS = {".claude", ".cursor", ".windsurf"}
+
+
+def test_no_files_an_agent_may_take_as_instructions(plugin):
+    found = []
+    for path in plugin_files(plugin):
+        rel = path.relative_to(plugin)
+        if path.name.lower() in AGENT_FILES or AGENT_FOLDERS & set(rel.parts):
+            found.append(rel.as_posix())
+    assert not found, f"agent instruction files the directory refuses: {found}"
